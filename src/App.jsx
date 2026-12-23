@@ -58,7 +58,7 @@ const CATEGORY_STYLES = {
   "Iné":                  { dot: "#94a3b8", chip: { bg: "#f8fafc", color: "#475569", border: "#e2e8f0" } },
 };
 
-const APP_VERSION = "2.6";
+const APP_VERSION = "2.7";
 const STORAGE_KEY = "todos-v3";
 const PREFS_KEY = "category-prefs-v2";
 const PROXY_KEY = "anthropic-proxy-url";
@@ -80,6 +80,10 @@ const TOMBSTONE_MS = 7 * 24 * 60 * 60 * 1000;
 // Vlastnú zmenu odošle skoro hneď — krátke čakanie len zlúči rýchle ťuknutia.
 const POLL_MS = 4000;
 const PUSH_DELAY_MS = 500;
+// Otvorená appka sa takto často hlási druhému mobilu; keď sa dlhšie neozve
+// (napr. vypadol internet), prestane sa ukazovať ako online.
+const ALIVE_EVERY_MS = 60 * 1000;
+const ALIVE_TIMEOUT_MS = 100 * 1000;
 
 const SCAN_MODEL = "claude-sonnet-5";
 const CATEGORIZE_MODEL = "claude-haiku-4-5";
@@ -440,6 +444,24 @@ function mergeLists(local, remote) {
   });
   const cutoff = Date.now() - TOMBSTONE_MS;
   return sortItems([...byId.values()].filter(it => !(it.deleted && it.updatedAt < cutoff)));
+}
+
+// Odtlačok zoznamu: dva mobily s rovnakým odtlačkom majú rovnaké položky.
+// Náhrobky sa nerátajú, lebo ich každý mobil upratuje v inom čase.
+function listFingerprint(items) {
+  const text = items.filter(t => !t.deleted).map(t => `${t.id}:${t.updatedAt}`).sort().join("|");
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = (hash * 33 + text.charCodeAt(i)) >>> 0;
+  return hash;
+}
+
+function formatLastSeen(at) {
+  const date = new Date(at);
+  const time = date.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+  const daysAgo = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
+  if (daysAgo <= 0) return `dnes ${time}`;
+  if (daysAgo === 1) return `včera ${time}`;
+  return `${date.toLocaleDateString("sk-SK", { day: "numeric", month: "numeric" })} ${time}`;
 }
 
 // ── Upozornenia (Web Push) ───────────────────────────────────────
@@ -926,6 +948,11 @@ export default function App() {
     }
   }, [adoptRemote]);
 
+  // „Som online": kedy sa tento mobil naposledy ohlásil a aký zoznam má.
+  const reportAlive = useCallback((online) => {
+    writeSettings({ [`alive:${deviceId()}`]: { at: Date.now(), online, list: listFingerprint(todosRef.current) } });
+  }, [writeSettings]);
+
   const push = useCallback(async (opts) => {
     if (!workerBase()) return;
     const items = todosRef.current;
@@ -938,7 +965,8 @@ export default function App() {
     if (payload === lastSyncedRef.current && !(hasSettings && serverKeepsSettingsRef.current)) return;
     const ai = aiPendingRef.current;
     if (ai.count > 0 && !opts?.keepalive && Date.now() - ai.since < 8000) return;
-    setSyncState("syncing");
+    // Samotné ohlásenie „som online" nie je zmena, o ktorej treba písať „Ukladám…".
+    if (payload !== lastSyncedRef.current || Object.keys(sent).some(key => !key.startsWith("alive:"))) setSyncState("syncing");
     try {
       const remote = await putList(items, hasSettings ? sent : undefined, settingsVersionRef.current, opts);
       // Odoslané nastavenia už nie sú „na odoslanie" — ale len keď ich server naozaj
@@ -980,6 +1008,7 @@ export default function App() {
       // Mobil sa zamyká / appka ide do pozadia: neodoslanú zmenu pošli hneď,
       // keepalive ju dokončí, aj keď prehliadač stránku uspí.
       clearTimeout(pushTimer.current);
+      reportAlive(false);
       push({ keepalive: true });
     };
     document.addEventListener("visibilitychange", onVisibility);
@@ -989,7 +1018,7 @@ export default function App() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("online", syncNow);
     };
-  }, [hydrated, configured, syncNow, push]);
+  }, [hydrated, configured, syncNow, push, reportAlive]);
 
   // Keď je appka na obrazovke a sú v nej nové položky od iného mobilu, zapíš,
   // že sú videné. Samotné upozornenie na zamknutom mobile sa nepočíta.
@@ -1011,6 +1040,24 @@ export default function App() {
     // vie, že tu niekto je, a ukazuje pri svojich položkách „✓ zatiaľ nevidené".
     else if (mine === undefined) writeSettings({ [`seen:${me}`]: 1 });
   }, [todos, hydrated, pageVisible, writeSettings]);
+
+  // Kým je appka na obrazovke, hlás sa druhému mobilu: hneď po otvorení,
+  // po každej zmene zoznamu a potom raz za minútu.
+  useEffect(() => {
+    if (!hydrated || !configured || !pageVisible) return;
+    reportAlive(true);
+    const iv = setInterval(() => reportAlive(true), ALIVE_EVERY_MS);
+    return () => clearInterval(iv);
+  }, [todos, hydrated, configured, pageVisible, reportAlive]);
+
+  // Aby „online" zhaslo aj vtedy, keď sa druhý mobil jednoducho odmlčí.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!pageVisible) return;
+    setNow(Date.now());
+    const iv = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(iv);
+  }, [pageVisible]);
 
   // Service worker dal vedieť, že prišlo upozornenie — stiahni zoznam hneď.
   useEffect(() => {
@@ -1387,6 +1434,23 @@ export default function App() {
     return { at: covering.length ? Math.min(...covering) : null };
   };
 
+  // Druhý mobil = ten, čo sa ozval naposledy (staré id po preinštalovaní tak nevadia).
+  const partner = useMemo(() => {
+    const latest = Object.entries(pickSettings(settings, "alive:"))
+      .filter(([device, a]) => device !== myDevice && Number.isFinite(a.at))
+      .map(([, a]) => a)
+      .sort((a, b) => b.at - a.at)[0];
+    if (!configured || !latest) return null;
+    const online = latest.online && syncState !== "error" && now - latest.at < ALIVE_TIMEOUT_MS;
+    const sameList = latest.list === listFingerprint(todos);
+    return {
+      online, sameList,
+      label: online
+        ? `Druhý mobil je online${sameList ? " · zoznam máte rovnaký" : " · zosúlaďuje sa…"}`
+        : `Druhý mobil ${sameList ? "má rovnaký zoznam" : "ešte nemá posledné zmeny"} · online ${formatLastSeen(latest.at)}`,
+    };
+  }, [settings, myDevice, configured, syncState, now, todos]);
+
   const canDictate = typeof window !== "undefined" && !!(window.SpeechRecognition ?? window.webkitSpeechRecognition);
 
   const remaining = visible.filter(t => !t.completed).length;
@@ -1434,6 +1498,12 @@ export default function App() {
                   </span>
                 )}
               </p>
+              {partner && (
+                <p style={{ fontSize: "0.7rem", color: "#94a3b8", marginTop: "0.15rem", display: "flex", alignItems: "center", gap: 4 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", flexShrink: 0, background: partner.online ? "#22c55e" : partner.sameList ? "#cbd5e1" : "#f59e0b" }} />
+                  {partner.label}
+                </p>
+              )}
             </div>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               {inCart > 0 && (

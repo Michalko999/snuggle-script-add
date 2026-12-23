@@ -816,7 +816,7 @@ export default function App() {
     persistDirty();
   }, []);
 
-  // Každé pridanie položky sa zapíše do histórie — z nej sú ponuky „Často kupuješ".
+  // Každé pridanie položky sa zapíše do histórie — z nej našepkáva pole pri písaní.
   const recordHistory = useCallback((items) => {
     const changes = {};
     items.forEach(item => {
@@ -1364,23 +1364,15 @@ export default function App() {
     };
   }, [visible, sortByCategory, catOrder]);
 
-  // Ponuky pod poľom: bez písania to, čo kupuješ najčastejšie; počas písania
-  // našepkávač z histórie (hľadá sa v poslednej položke za čiarkou).
+  // Našepkávač pod poľom, len počas písania: hľadá v histórii poslednú položku za čiarkou.
   const suggestions = useMemo(() => {
-    const onList = new Set(visible.filter(t => !t.completed).map(t => normalize(t.text)));
     const query = normalize(input.split(/;|\n|(?<!\d),|,(?!\d)/).pop() ?? "");
-    const pool = Object.entries(history)
-      .filter(([key, h]) => h?.text && !onList.has(key) && key !== query);
-    if (query) {
-      return pool
-        .filter(([key]) => key.includes(query))
-        .sort(([ka, a], [kb, b]) => (kb.startsWith(query) - ka.startsWith(query)) || (b.count - a.count))
-        .slice(0, 6).map(([, h]) => h);
-    }
-    return pool
-      .filter(([, h]) => h.count >= 2)
-      .sort(([, a], [, b]) => (b.count - a.count) || (b.lastAt - a.lastAt))
-      .slice(0, 8).map(([, h]) => h);
+    if (!query) return [];
+    const onList = new Set(visible.filter(t => !t.completed).map(t => normalize(t.text)));
+    return Object.entries(history)
+      .filter(([key, h]) => h?.text && !onList.has(key) && key !== query && key.includes(query))
+      .sort(([ka, a], [kb, b]) => (kb.startsWith(query) - ka.startsWith(query)) || (b.count - a.count))
+      .slice(0, 6).map(([, h]) => h);
   }, [history, visible, input]);
   // „Videné": každý mobil si v nastaveniach vedie „seen:<id mobilu>" = dokedy
   // má pozreté položky od ostatných. Moja položka je videná, keď ju pokryje
@@ -1528,7 +1520,6 @@ export default function App() {
 
         {suggestions.length > 0 && !isScanning && (
           <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", overflowX: "auto", padding: "0.4rem 0.2rem 0.1rem", scrollbarWidth: "none" }}>
-            {!input.trim() && <span style={{ fontSize: "0.65rem", fontWeight: 600, color: "#94a3b8", whiteSpace: "nowrap", paddingRight: 2 }}>Často:</span>}
             {suggestions.map(h => (
               <button key={h.text} onClick={() => addSuggestion(h)} title={`Pridať ${h.text}`}
                 style={{

@@ -66,6 +66,7 @@ textarea{min-height:76px;resize:vertical;field-sizing:content}
 </style>
 <header class="top">
 <h1>Pomôžte nám doplniť rodokmeň</h1>
+<p>Ďakujeme za prvé odpovede. Ostali tu už len otázky, na ktoré odpoveď ešte hľadáme.</p>
 <p>Vyplňte len to, čo viete, aj odhad pomôže. Potom stlačte dole <b>Odoslať</b>. Odpovede prídu priamo Michalovi.</p>
 <nav class="pick" aria-label="Rodiny">
 <a href="#johanes" style="background:var(--wine)"><svg aria-hidden="true"><use href="#repa"/></svg>Johanes<span>Dolná Krupá</span></a>
@@ -127,48 +128,45 @@ const $=i=>document.getElementById(i),AN=['Áno','Nie','Neviem'],nb=s=>s.replace
 // [id, otázka, čo už vieme, možnosti]
 const FAM=[
 ['johanes','Johanes','repa','--wine','Jozef Johanes (1935 – 1994) z Dolnej Krupej a jeho rodičia Justín a Rozália.',[
-['j-otec','Volal sa Justínov otec Matej?','Podľa sčítania ľudu zomrel v decembri 1917.',AN],
-['j-mama','Volala sa Justínova mama Júlia, rodená Lišková?','Podľa matriky pochádzala z Naháča.',AN],
-['j-surodenci','Mal Justín súrodencov? Ako sa volali?','Detí bolo deväť, štyri zomreli. Mohli k nim patriť Michal (1897, manželka Anastázia), František (1905, dom č. 248) alebo Ján (1909, narodený v Naháči). Spoznávate niekoho?'],
-['j-umrtie','Kedy Justín zomrel?','Narodil sa 27. 9. 1903. Pri úmrtí máme len rok 1954 z internetu. Pomôže parte alebo úmrtný list.'],
-['j-sobas','Kedy a kde sa Justín a Rozália zobrali?',''],
-['j-rozalia','Sedia Rozáliine dátumy 3. 9. 1908 a 2. 11. 1995?','Narodenie a úmrtie máme len z internetu.',AN],
-['j-odler','Kto boli rodičia Rozálie, rodenej Odlerovej?',''],
-['j-deti','Aké deti mali Justín a Rozália?','Poznáme len Jozefa, narodeného v roku 1935.'],
-['j-svadba','Kedy a kde sa zobrali Jozef a Mária Svrčková? Ako sa spoznali?','On bol z Dolnej Krupej, ona z Čavoja.'],
-['j-dom','Kde v Dolnej Krupej rodina bývala?','V rokoch 1930 a 1940 to bol dom č. 135.']]],
-['svrcek','Svrček','svrcek-o','--green','Michal Svrček (1910 – 1989) z Čavoja, otec Márie, Gizely, Albína a Emila.',[
-['s-rodicia','Volali sa Michalovi rodičia Štefan Svrček a Justína, rodená Beláková?','Štefan žil v rokoch 1884 až 1929, Justína sa narodila v roku 1890.',AN],
-['s-surodenci','Boli Štefan (nar. 1912) a Eva (nar. 1919) Michalovi súrodenci? Čo s nimi bolo?','V rokoch 1930 a 1940 bývali s ním v dome č. 94.',AN],
-['s-zofia','Kto bola Žofia Svrčková, vdova z domu č. 94?','Narodila sa v roku 1886 ako Čičmancová. V roku 1930 u nej Michal býval.'],
-['s-sobas','Kedy sa Michal a Katarína zobrali?','V decembri 1930 boli ešte slobodní.'],
-['s-gizela','Kedy sa narodila Gizela, ako sa volala po vydaji a kde žila?','Zrejme sa narodila pred rokom 1934.'],
-['s-albin','Kedy sa narodil Albín a kde žil?','Zomrel 9. 6. 2005, pochovaný je v Čavoji.'],
-['s-emil','Čo viete o Emilovi?','Poznáme len roky 1944 – 2001. Pochovaný je v Dolnej Krupej.'],
-['s-deti','Mali Michal a Katarína aj ďalšie deti?','Okrem Gizely, Márie, Albína a Emila.',AN]]],
-['cicmanec','Čičmanec','dom','--brown','Katarína Čičmancová z Čavoja, manželka Michala Svrčka, a jej rodičia.',[
-['c-narodenie','V ktorom roku sa narodila Katarína?','V sčítaní ľudu je 19. 3. 1904, na internete rok 1902. Zomrela 26. 3. 1986.',['1904','1902','Neviem']],
-['c-rodicia','Volali sa jej rodičia Tomáš Čičmanec a Mária, rodená Sunegová?','Tomáš žil v rokoch 1868 až 1943. Mária sa narodila v roku 1870 a zomrela pred koncom roka 1930.',AN],
-['c-brat','Ako sa volal Katarínin najmladší brat?','Narodil sa v roku 1910. V sčítaní sa meno ťažko číta, možno Rehor.'],
-['c-jozef','Čo viete o jej bratovi Jozefovi?','Narodil sa v roku 1899, v roku 1930 sa oženil s Annou Krpelanovou. Mali deti?'],
-['c-dom','Kde v Čavoji stál dom Čičmancovcov?','Podľa matriky to bolo č. 8, v roku 1930 bývali v č. 80.']]],
-['spolocne','Pre všetkých','','--wine','Štyri otázky, ktoré sa týkajú všetkých troch rodín.',[
-['v-primenie','Mala rodina v dedine prímenie alebo prezývku?','Podľa nej sa dá v matrike spoznať správna rodina.'],
+['j-odlerova','Ako sa volala Rozáliina mama, manželka Dominika Odlera?','Napíšte aj jej rodné priezvisko, ak ho poznáte.'],
+['j-odlersur','Mala Rozália súrodencov? Ako sa volali?','Podľa sčítania mali jej rodičia tri deti, jedno zomrelo. Pomôže aj priezvisko po vydaji.'],
+['j-sobas','Kedy a kde sa Justín a Rozália zobrali?','Ich starší syn Dominik sa narodil v roku 1933.'],
+['j-parte','Má niekto Justínovo parte alebo úmrtný list?','Od rodiny máme dátum 26. 6. 1950, na internete je rok 1954.',AN],
+['j-dalsi','Mal Justín okrem Michala a Františka aj ďalších súrodencov?','Detí bolo deväť, štyri zomreli. Mohli k nim patriť Katarína (nar. 1900 alebo 1902) alebo Ján (nar. 1909 v Naháči).',AN],
+['j-alzbeta','Ako sa za slobodna volala Alžbeta, manželka Dominika Johanesa?','Žila v rokoch 1932 až 2024.'],
+['j-ulica','Na ktorej ulici stál dom Johanesovcov č. 135?','Justín v ňom býval v rokoch 1930 aj 1940.'],
+['j-potocky','Boli Potôčky, kde Mária pracovala a spoznala Jozefa, majer v Dolnej Krupej?','',AN]]],
+['svrcek','Svrček','svrcek-o','--green','Michal Svrček (1910 – 1989) z Čavoja, jeho súrodenci a deti.',[
+['s-eva','Ako sa volala Eva Svrčková po vydaji a kedy zomrela?','Michalova sestra, narodená 24. 12. 1919. Zomrela v Novákoch.'],
+['s-stefan','Kedy zomrel Štefan Svrček a ako sa volala jeho manželka?','Michalov brat, narodený 30. 8. 1912. Zomrel v Lehote pod Vtáčnikom.'],
+['s-gizela2','Kedy sa narodila a kedy zomrela Gizela?','Dcéra Michala a Kataríny, zomrela ako maloletá. V decembri 1940 ešte žila.'],
+['s-figurova','Odkiaľ sa vzala prezývka Figurova?','Volali tak už Michalových rodičov, alebo až jeho? Podľa prezývky sa dá v matrike spoznať správna rodina.'],
+['s-sobas2','Kedy presne a kde sa Michal a Katarína zobrali?','Poznáme len rok 1932.'],
+['s-emil2','Kedy presne sa narodil Emil?','Poznáme len rok 1944.'],
+['s-zofia','Kto bola Žofia Svrčková, vdova z domu č. 94?','Narodila sa v roku 1886 ako Čičmancová. V roku 1930 u nej Michal býval.']]],
+['cicmanec','Čičmanec','dom','--brown','Katarína Čičmancová z Čavoja, manželka Michala Svrčka, a jej súrodenci.',[
+['c-list','Má niekto rodný alebo úmrtný list Kataríny?','Rodina uvádza rok narodenia 1902, v sčítaní ľudu je 19. 3. 1904.',AN],
+['c-dcery','Ako sa volali dcéry Jozefa Čičmanca a Anny, rodenej Krpelanovej?','Dcér bolo päť. Pomôže aj priezvisko po vydaji.'],
+['c-rehor','Čo viete o Rehorovi, najmladšom Kataríninom bratovi?','Narodil sa v roku 1910.'],
+['c-dom2','Aké číslo mal dom Čičmancovcov v hornom konci Čavoja?','V roku 1930 to bolo č. 80. Stojí ešte?']]],
+['spolocne','Pre všetkých','','--wine','Otázky, ktoré sa týkajú všetkých troch rodín.',[
 ['v-listiny','Kto má staré fotky, parte, rodné a sobášne listy alebo rodinnú knižku?','Napíšte, čo to je a u koho. Stačí to odfotiť mobilom.'],
-['v-kto','Koho sa ešte oplatí opýtať?',''],
-['v-pribeh','Čo sa u vás doma o predkoch rozprávalo?','Odkiaľ prišli, čo robili, kto odišiel do sveta.']]]];
+['v-prezyvka','Mali Johanesovci alebo Čičmancovci v dedine prezývku?',''],
+['v-kto','Koho sa ešte oplatí opýtať?','Stačí meno, telefón ani adresu sem nepíšte.'],
+['v-pribeh2','Čo sa u vás doma o predkoch rozprávalo?','Odkiaľ prišli, čo robili, kto odišiel do sveta.']]]];
 
 let n=0;
 $('main').innerHTML=FAM.map(([id,t,pic,c,sub,qs])=>`<section class="fam" id="${id}" style="background:var(${c});--c:var(${c})"><div><div class="head"${pic?'':' style="grid-template-columns:1fr"'}>${pic?`<svg aria-hidden="true"><use href="#${pic}"/></svg>`:''}<div><h2>${t}</h2><p>${nb(sub)}</p></div></div><ol class="sheet">${qs.map(([q,a,b,o])=>`<li><h3 id="h-${q}">${++n}. ${nb(a)}</h3>${b?`<p>${nb(b)}</p>`:''}${o?`<div class="yes" role="radiogroup" aria-labelledby="h-${q}">${o.map((x,i)=>`<label><input type="radio" name="${q}" id="${q}-${i}" value="${x}"><span>${x}</span></label>`).join('')}</div>`:''}<textarea id="${q}" rows="2" aria-labelledby="h-${q}" placeholder="${o?'Doplnenie alebo oprava':'Vaša odpoveď'}"></textarea></li>`).join('')}</ol></div></section>`).join('');
 
 const KEY='rodokmen-otazky',all=FAM.flatMap(f=>f[5]);
 const pickOf=q=>document.querySelector(`input[name="${q}"]:checked`)?.value||'';
-const read=()=>({meno:$('meno').value,...Object.fromEntries(all.map(([q])=>[q,[pickOf(q),$(q).value]]))});
+let old={};
+const read=()=>({...old,meno:$('meno').value,...Object.fromEntries(all.map(([q])=>[q,[pickOf(q),$(q).value]]))});
 const fill=d=>{if(!d)return;$('meno').value=d.meno||'';all.forEach(([q])=>{const[p,t]=d[q]||['',''];$(q).value=t;document.querySelectorAll(`input[name="${q}"]`).forEach(r=>r.checked=r.value===p)})};
-const done=()=>all.filter(([q])=>pickOf(q)||$(q).value.trim()).length;
-const count=()=>{const k=done();$('msg').textContent=k?`Vyplnené: ${k} z ${all.length}`:'Zatiaľ nič nie je vyplnené.'};
+const done=()=>all.filter(([q])=>pickOf(q)||$(q).value.trim()).length+Object.keys(old).length;
+const count=()=>{const k=done();$('msg').textContent=k?`Vyplnené: ${k}`:'Zatiaľ nič nie je vyplnené.'};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){}$('out').hidden=true;count()};
-const text=()=>{let i=0;const p=FAM.map(([,t,,,,qs])=>{const r=qs.map(([q,a])=>{i++;const v=[pickOf(q),$(q).value.trim()].filter(Boolean).join('. ');return v&&`${i}. ${a}\n→ ${v}`}).filter(Boolean);return r.length&&`${t.toUpperCase()}\n${r.join('\n\n')}`}).filter(Boolean);return`Odpovede k rodokmeňu\nOdpovedá: ${$('meno').value.trim()||'(bez mena)'}\n\n${p.join('\n\n')}`};
+const text=()=>{let i=0;const p=FAM.map(([,t,,,,qs])=>{const r=qs.map(([q,a])=>{i++;const v=[pickOf(q),$(q).value.trim()].filter(Boolean).join('. ');return v&&`${i}. ${a}\n→ ${v}`}).filter(Boolean);return r.length&&`${t.toUpperCase()}\n${r.join('\n\n')}`}).filter(Boolean);return`Odpovede k rodokmeňu\nOdpovedá: ${$('meno').value.trim()||'(bez mena)'}\n\n${p.join('\n\n')}${Object.keys(old).length?'\n\nSKORŠIE ODPOVEDE\n'+Object.entries(old).map(([q,v])=>`${q}: ${v.filter(Boolean).join('. ')}`).join('\n'):''}`};
 
 let was='';
 $('main').addEventListener('pointerdown',e=>{const r=e.target;was=r.type==='radio'&&r.checked?r.id:''});
@@ -190,7 +188,7 @@ $('send').onclick=async()=>{
   const stop=new AbortController(),tm=setTimeout(()=>stop.abort(),25000);
   try{
     await fetch(FORM,{method:'POST',mode:'no-cors',credentials:'omit',signal:stop.signal,body:new URLSearchParams({'entry.2031378126':$('meno').value.trim()||'(bez mena)','entry.1976102665':t})});
-    sent=t;try{localStorage.setItem(KEY+'-odoslane',t)}catch(e){}
+    old={};save();sent=text();try{localStorage.setItem(KEY+'-odoslane',sent)}catch(e){}
     $('copy').hidden=true;thanks();
   }catch(e){$('copy').hidden=false;$('msg').textContent='Neodoslalo sa. Skontrolujte internet a skúste znova. Odpovede sú uložené.'}
   finally{clearTimeout(tm);busy=false;$('send').disabled=false}
@@ -202,9 +200,11 @@ $('copy').onclick=async()=>{
 };
 let arm=0;
 $('wipe').onclick=()=>{if(!arm){arm=1;$('wipe').textContent='Naozaj vymazať všetko?';setTimeout(()=>{arm=0;$('wipe').textContent='Vymazať odpovede'},4000);return}
-  arm=0;fill({});$('wipe').textContent='Vymazať odpovede';save()};
+  arm=0;old={};fill({});$('wipe').textContent='Vymazať odpovede';save()};
 
-const start=d=>{let s=d;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}fill(s);count()};
+const start=d=>{let s=d;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(s&&!sent)old=Object.fromEntries(Object.entries(s).filter(([q,v])=>Array.isArray(v)&&v.some(x=>x&&x.trim())&&!all.some(([i])=>i===q)));
+  fill(s);count()};
 start();
 }
 </script>

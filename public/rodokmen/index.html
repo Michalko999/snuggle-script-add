@@ -67,7 +67,7 @@ textarea{min-height:76px;resize:vertical;field-sizing:content}
 </style>
 <header class="top">
 <h1>Pomôžte nám doplniť rodokmeň</h1>
-<p class="upd">Aktualizované <time datetime="2026-12-31T22:23">31. 12. 2026 o 22:23</time></p>
+<p class="upd">Aktualizované <time datetime="2027-01-01T15:33">1. 1. 2027 o 15:33</time></p>
 <p>Ďakujeme za prvé odpovede. Ostali tu už len otázky, na ktoré odpoveď ešte hľadáme.</p>
 <p>Vyplňte len to, čo viete, aj odhad pomôže. Potom stlačte dole <b>Odoslať</b>. Odpovede prídu priamo Michalovi.</p>
 <nav class="pick" aria-label="Rodiny">
@@ -130,25 +130,19 @@ const $=i=>document.getElementById(i),AN=['Áno','Nie','Neviem'],nb=s=>s.replace
 // [id, otázka, čo už vieme, možnosti]
 const FAM=[
 ['johanes','Johanes','repa','--wine','Jozef Johanes (1935 – 1994) z Dolnej Krupej a jeho rodičia Justín a Rozália.',[
-['j-odlerova','Ako sa volala Rozáliina mama, manželka Dominika Odlera?','Napíšte aj jej rodné priezvisko, ak ho poznáte.'],
-['j-bohunicka','Volala sa Rozáliina sestra Mária po vydaji Bohunická?','Mária Bohunická, rodená Odlerová, zomrela 30. 8. 1975. Manžel sa volal Vojtech.',AN],
-['j-sobasrok','V ktorom roku sa Justín a Rozália zobrali?','Bolo to v Dolnej Krupej. V decembri 1930 bol Justín ešte slobodný, syn Dominik sa narodil v roku 1933.'],
-['j-foto','Kto má Justínovo parte alebo úmrtný list a mohol by ho odfotiť?','Fotku pošlite, prosím, priamo Michalovi. Hľadáme hlavne mená Justínových rodičov.'],
-['j-piaty','Kto bol piaty z Justínových súrodencov, ktorí sa dožili dospelosti?','Poznáme Michala, Katarínu, Justína a Františka. Mohol to byť Štefan (nar. 1895) alebo Ján (nar. 1909 v Naháči).']]],
+['j-notar','Mohol by niekto odfotiť listinu od notára z roku 1950 a Justínov úmrtný list?','Fotky pošlite, prosím, priamo Michalovi, sem ich nedávajte. Listina o dedičstve môže vymenovať dedičov, pozemky aj dom. Tu stačí napísať, kto ju má.'],
+['j-gaspar','Čo viete o Jánovi Johanesovi, ktorému hovorili Gašpar?','Mohol to byť Justínov brat, narodený 26. 12. 1909 v Naháči, s manželkou Angelou a dcérou Margitou Kadlečíkovou. Kto sú jeho potomkovia a vie niekto potvrdiť, že bol Justínov brat?']]],
 ['svrcek','Svrček','svrcek-o','--green','Michal Svrček (1910 – 1989) z Čavoja, jeho súrodenci a deti.',[
 ['s-eva2','Kedy zomrela Eva Farkašová, rodená Svrčková, a ako sa volal jej manžel?','Michalova sestra, narodená 24. 12. 1919. Zomrela v Novákoch.'],
 ['s-stefan','Kedy zomrel Štefan Svrček a ako sa volala jeho manželka?','Michalov brat, narodený 30. 8. 1912. Zomrel v Lehote pod Vtáčnikom.'],
-['s-sobas2','Kedy presne a kde sa Michal a Katarína zobrali?','Poznáme len rok 1932.'],
-['s-emil2','Kedy presne sa narodil Emil?','Poznáme len rok 1944.'],
-['s-zofia2','Ako bola s Michalom Svrčkom príbuzná Žofia Svrčková z domu č. 94?','Narodila sa v roku 1886 ako Čičmancová. V Čavoji je pochovaná s Gabrielom Gulášom a Pavlínou Gulášovou.']]],
+['s-dom94','Ako presne boli Svrčkovci z domu č. 94 príbuzní s Michalom?','Bývala tam Žofia, rodená Čičmancová. Bol jej manžel bratom Michalovho otca alebo starého otca? Ako sa volal?']]],
 ['cicmanec','Čičmanec','dom','--brown','Katarína Čičmancová z Čavoja, manželka Michala Svrčka, a jej súrodenci.',[
-['c-list','Má niekto rodný alebo úmrtný list Kataríny?','Rodina uvádza rok narodenia 1902, v sčítaní ľudu je 19. 3. 1904.',AN],
-['c-hrob','Kedy zomreli Jozef Čičmanec a Anna, rodená Krpelanová, a kde sú pochovaní?','Jozef bol Katarínin brat, narodený 20. 3. 1899. Anna sa narodila 20. 12. 1904.'],
+['c-hrob2','Kde sú pochovaní Jozef Čičmanec a Anna, rodená Krpelanová, a kedy zomrel Jozef?','Anna zomrela v roku 1963, Jozef o niekoľko rokov neskôr. Bol Katarínin brat, narodený 20. 3. 1899. Nie sú v hrobe č. 172 v Čavoji, kde je napísané rodina Čičmancová?'],
 ['c-dom4','Ktorý dom v hornom konci Čavoja patril Tomášovi Čičmancovi a aké má dnes číslo?','V roku 1930 to bolo č. 80. Býval v ňom Tomáš (zomrel v roku 1943) so synom Jozefom, nevestou Annou, rodenou Krpelanovou, a deťmi Katarínou a Rehorom. Jozefove dcéry boli Mária Halašková, Irena Krpelanová, Magdaléna Jerglová a Albína. V č. 79 bývali Štefan Čičmanec a vdova Anna Čičmancová so synmi Mikulášom a Jozefom, v č. 78 Mikuláš Svrček s Máriou, v č. 77 Rehor Svrček a rodina Ignáca Hrubinu. Pomôže aj fotka domu.']]],
 ['spolocne','Pre všetkých','','--wine','Otázky, ktoré sa týkajú všetkých troch rodín.',[
 ['v-matrika','Čo sa stalo so starou matrikou v Čavoji?','Chýba nám kniha krstov, sobášov a pohrebov z rokov 1789 až 1864. Popýtajte sa, prosím, aj známych v Čavoji: nezhorela, nestratila sa počas vojny, nie je ešte na fare alebo u niekoho doma? Zrejme v nej niekto čítal, lebo na stránke obce je presný dátum prvého krstu, 2. 10. 1789. Pomôže aj meno človeka, ktorý by o nej mohol vedieť.'],
 ['v-listiny','Kto má staré fotky, parte, rodné a sobášne listy alebo rodinnú knižku?','Napíšte, čo to je a u koho. Stačí to odfotiť mobilom.'],
-['v-prezyvka','Mali Johanesovci alebo Čičmancovci v dedine prezývku?',''],
+['v-prezyvka2','Prečo Jánovi Johanesovi hovorili Gašpar a mali prezývku aj Čičmancovci?','Gašpar sa volal Matejov brat, narodený v roku 1873. Mohla to byť prezývka celej rodiny.'],
 ['v-kto','Koho sa ešte oplatí opýtať?','Stačí meno, telefón ani adresu sem nepíšte.'],
 ['v-pribeh2','Čo sa u vás doma o predkoch rozprávalo?','Odkiaľ prišli, čo robili, kto odišiel do sveta.']]]];
 
